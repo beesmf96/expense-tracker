@@ -1,9 +1,9 @@
 ---
 plan: transactions-test-coverage
-status: in-progress
+status: review
 branch: feature/transactions-test-coverage
-pr: ~
-implemented: ~
+pr: '#30'
+implemented: 2026-12-06
 ---
 
 # Feature: Transactions page test coverage
