@@ -28,10 +28,10 @@ New tests go next to the source they cover. Pick up from "What to test first" be
 
 ### Running the suite — environment gotchas (observed Dec 2026 on Node v26; re-check if the Node version changes)
 
-- On Node 22+/26, Node's built-in `localStorage` global shadows happy-dom's and every test file fails at import with `localStorage` undefined. Run with `NODE_OPTIONS=--no-webstorage npx vitest run` (same prefix for `npm run test:coverage`) instead of debugging the tests.
+- On Node 22+/26, Node's built-in `localStorage` global shadows happy-dom's. `vite.config.ts` passes `execArgv: ['--no-webstorage']` to the test workers, so plain `npx vitest run` works. If every file fails at import with `localStorage` undefined, check that setting is still present instead of debugging the tests.
 - In an agent, use `npx vitest run` (or `npm test -- --run`); bare `npm test` starts watch mode and never exits.
 - `npx tsc --noEmit` has pre-existing errors in unrelated files (Home/ManageCats/Settings tests, `Settings.tsx`). Compare the error count against the base branch and only report errors in files you touched. `npm run build` is the gate that must stay green.
-- Single-file coverage: `NODE_OPTIONS=--no-webstorage npx vitest run src/pages/X.test.tsx --coverage --coverage.include=src/pages/X.tsx`.
+- Single-file coverage: `npx vitest run src/pages/X.test.tsx --coverage --coverage.include=src/pages/X.tsx`.
 - In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
 
 ## What to test first

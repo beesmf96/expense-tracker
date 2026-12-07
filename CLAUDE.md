@@ -128,7 +128,7 @@ The app is **blank-slate**: a fresh user has zero categories. There are no built
 
 ## Tests
 
-Vitest is configured (`vite.config.ts` `test` block, `@testing-library/preact` + `happy-dom`). Scripts: `npm test` (watch) and `npm run test:coverage` (v8 provider, config in the `test.coverage` block; output `coverage/` is gitignored). Place test files next to the source they cover (`*.test.ts` / `*.test.tsx`).
+Vitest 5 is configured (`vite.config.ts` `test` block, `@testing-library/preact` + `happy-dom` 21). The `test` block sets `execArgv: ['--no-webstorage']`: on Node 22+ the built-in `localStorage` global otherwise shadows happy-dom's and every test file fails at import — keep it. `npx tsc --noEmit` currently has pre-existing errors in Home/ManageCats/Settings tests and `Settings.tsx` (Vite's build does not type-check), so it is not yet a gate. Scripts: `npm test` (watch) and `npm run test:coverage` (v8 provider, config in the `test.coverage` block; output `coverage/` is gitignored). Place test files next to the source they cover (`*.test.ts` / `*.test.tsx`).
 
 The suite is broad (~85% statements): pure functions, all `db/queries.ts` writes, every modal, all pages, and the components. Patterns to follow:
 - Use the factories + reset helper in `src/test-utils/setup.ts` (`makeTx`, `makeCat`, `setupStoreTest`). Remember the app is blank-slate, so tests must seed `userCats.value` for any category label to resolve.
