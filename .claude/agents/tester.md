@@ -229,6 +229,6 @@ This line is mandatory on every run; omitting it makes the orchestrator treat th
 - Snapshot tests — this codebase's UI is actively developed
 - Test CSS or visual rendering
 - Mock signals — they work natively
-- Write tests for `COLORS`, `EMOJIS` constants — they are static data
+- Write tests for `COLORS`, `EMOJI_GROUPS` constants — they are static data
 - Test `t()` or `catLabel()` — they are thin wrappers over static objects (but DO test `freqLabel`, which has a fallback branch — see "What to test first")
 - Test the `theme` signal or its `effect()` (DOM `data-theme` attribute / `localStorage` sync). It is a runtime binding, not a pure function — there is no logic branch worth covering. Same applies to any future persisted-preference signal whose effect only mirrors the value to the DOM/storage.

@@ -30,7 +30,7 @@ Apply fixes with the Edit tool against exact strings read from disk. Do not use 
 | CSS classes | kebab-case | `row-item`, `bot-nav`, `modal-title` |
 | Type aliases | PascalCase, singular | `Freq`, `Lang`, `PageId`, `ModalId` |
 | Interfaces | PascalCase | `Transaction`, `Category`, `BackupFile` |
-| Constants (static data) | UPPER_CASE | `COLORS`, `EMOJIS`, `FREQS` |
+| Constants (static data) | UPPER_CASE | `COLORS`, `EMOJI_GROUPS`, `FREQS` |
 | Files: components/pages/modals | PascalCase.tsx | `RowItem.tsx`, `Home.tsx` |
 | Files: lib/data/state | camelCase.ts | `recurring.ts`, `catHelpers.ts` |
 

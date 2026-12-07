@@ -28,6 +28,7 @@ src/
   App.tsx              # Root: all pages + modals always mounted, shown via .page.active
   main.tsx             # Entry: loadAll() then render(<App />, document.body)
   types/index.ts       # All shared types — Freq, Lang, PageId, ModalId, Transaction, Category, etc.
+  types/fs-access.d.ts # Ambient File System Access API types (FileSystemHandle permission methods; showDirectoryPicker kept optional — narrow at the call site)
   data/
     cats.ts            # COLORS, EMOJI_GROUPS, FREQS — readonly exported arrays
     i18n.ts            # S object (en/zh strings), t(), mfmt(), catLabel(), freqLabel() — label helpers that read the lang signal
