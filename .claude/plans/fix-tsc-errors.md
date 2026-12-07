@@ -1,9 +1,9 @@
 ---
 plan: fix-tsc-errors
-status: in-progress
+status: review
 branch: feature/fix-tsc-errors
-pr: ~
-implemented: ~
+pr: '#32'
+implemented: 2026-12-07
 ---
 
 # Feature: Zero TypeScript errors + typecheck gate
