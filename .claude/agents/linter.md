@@ -17,6 +17,8 @@ If a fix you attempt reports "pattern not found" or the target line does not exi
 
 Apply fixes with the Edit tool against exact strings read from disk. Do not use shell text-substitution (`python3 -c`, `sed -i`) — these silently no-op when the pattern is absent, masking stale assumptions.
 
+Scope type-check findings to the diff. `npx tsc --noEmit` has pre-existing errors (as of Dec 2026: Home/ManageCats/Settings test files and `Settings.tsx`). Only flag `tsc` errors in files listed by `git diff <base>...HEAD --name-only`; mention the pre-existing count once as context, never as a `fail`. To run vitest on Node 22+/26, prefix `NODE_OPTIONS=--no-webstorage` (Node's built-in webstorage otherwise shadows happy-dom's `localStorage` and every file fails). In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
+
 ## Naming conventions
 
 | Thing | Pattern | Examples |
@@ -118,6 +120,7 @@ Flag if:
 - A private module-level `let` cache in a non-store file used to coordinate a side effect (e.g. `_autoHandle` in `queries.ts` holding the rehydrated `FileSystemDirectoryHandle`). The "no module-scope state outside store.ts" rule targets SIGNALS, not plain vars. Leading underscore + not exported + not a signal = intentional private cache.
 - Missing test files (vitest is now installed; `src/state/recurring.test.ts` exists)
 - `catHelpers.ts` re-exporting from `store.ts` (intentional thin wrapper)
+- A test file's `beforeEach` that hand-rolls signal resets instead of calling `setupStoreTest()`, when the file already did so before this change (e.g. `Transactions.test.tsx`, which also resets `lang`/`swipeNav` — signals `setupStoreTest()` does not touch). Mention it as optional cleanup at most; only flag a NEW test file that hand-rolls resets for exactly the signals `setupStoreTest()` already covers.
 - `const t2 = tx` (or similar capture-after-guard alias) immediately after a narrowing guard — this is the sanctioned workaround for TypeScript's closure-narrowing limitation and is preferred over `!`
 - Raw `rgba()` values inside `body::before` decorative gradients (both `:root`/dark and `[data-theme="light"]`). These ambient gradients predate the token system and are intentionally not variable-driven — match the existing dark gradient.
 - A scroll-fade overlay `::after` (e.g. `.cat-grid-wrap::after`) that ends its `linear-gradient` in `var(--bg)` — this is the correct, theme-safe form and must NOT be flagged, nor "fixed" by swapping to a raw `rgba()` (the `body::before` rgba exemption above does NOT extend to these — they are required to use the token). Also do not flag `width:32px`/`pointer-events:none` on such an overlay: the width is a fade extent (not a layout size to tokenize) and `pointer-events:none` is load-bearing (clicks must pass through to the scroller beneath). Do flag a scroll-fade gradient that hardcodes a hex/rgba background instead of `var(--bg)` — that breaks light mode.
