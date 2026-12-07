@@ -101,7 +101,7 @@ describe('Settings page', () => {
     render(<Settings />)
     fireEvent.click(screen.getByText(/Danger Zone/))
     fireEvent.click(screen.getByText(/Clear All Data/))
-    const [id, ctx] = vi.mocked(openM).mock.calls[0]
+    const [id, ctx = {}] = vi.mocked(openM).mock.calls[0]
     expect(id).toBe('confirm')
     expect(typeof ctx.confirmOnOk).toBe('function')
   })

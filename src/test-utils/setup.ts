@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 import type { Transaction, Category } from '../types'
 import { txs, userCats, viewY, viewM } from '../state/store'
 
-export function makeTx(overrides: Partial<Transaction>): Transaction {
+export function makeTx(overrides: Partial<Transaction> = {}): Transaction {
   return {
     id: 'test-1',
     date: '2025-01-15',
@@ -15,7 +15,7 @@ export function makeTx(overrides: Partial<Transaction>): Transaction {
   }
 }
 
-export function makeCat(overrides: Partial<Category>): Category {
+export function makeCat(overrides: Partial<Category> = {}): Category {
   return {
     id: 'bills_sub',
     en: 'Bill & Subscription',

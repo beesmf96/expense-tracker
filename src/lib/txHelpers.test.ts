@@ -23,7 +23,7 @@ describe('confirmDeleteTx', () => {
     confirmDeleteTx(makeTx({ id: 't1', amount: 12.5 }), makeCat())
 
     expect(openM).toHaveBeenCalledOnce()
-    const [id, ctx] = vi.mocked(openM).mock.calls[0]
+    const [id, ctx = {}] = vi.mocked(openM).mock.calls[0]
     expect(id).toBe('confirm')
     expect(ctx.confirmIcon).toBe('🗑️')
     expect(ctx.confirmMsg).toContain('12.50')
@@ -36,7 +36,7 @@ describe('confirmDeleteTx', () => {
     const { delTx } = await import('../db/queries')
     confirmDeleteTx(makeTx({ id: 't9' }), makeCat())
 
-    const ctx = vi.mocked(openM).mock.calls[0][1]
+    const [, ctx = {}] = vi.mocked(openM).mock.calls[0]
     await ctx.confirmOnOk!()
     expect(delTx).toHaveBeenCalledWith('t9')
   })
