@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     globals: true,
+    execArgv: ['--no-webstorage'],
     coverage: {
       provider: 'v8',
       include: ['src/**'],

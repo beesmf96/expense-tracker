@@ -35,16 +35,17 @@ src/
     queries.ts         # All DB writes; txs/cats writes end with loadAll(). settings writes update their own signals directly — do NOT call loadAll() on a settings write. restoreBackup({txs, userCats}) bulk-replaces both tables (used by import) and ends with loadAll().
   state/
     store.ts           # All signals + computed; openM()/closeM() helpers
-    recurring.ts       # Pure functions: genRecurring(), monthTxs(), allGeneratedUpToDate()
+    recurring.ts       # Pure functions: genRecurring(), monthTxs(), monthTotal(), countOccurrences(), isTemplateCompleted()
   lib/
-    catHelpers.ts      # Re-exports getCat/catColor from store; allCats() wrapper
+    catHelpers.ts      # allCats() wrapper over allCatsList
     dateHelpers.ts     # today() — signal-free date helpers (no lang/signal reads)
     exportHelpers.ts   # CSV export, JSON backup, writeAutoBackup
     importHelpers.ts   # loadBackupFile — validates parsed JSON field-by-field then calls restoreBackup. EVERY field on Transaction/Category must have a matching runtime guard here; the JSON.parse cast proves nothing at runtime.
+    lockHelpers.ts     # PIN hashing, setup and verification; idle/visibility auto-lock watcher
     txHelpers.ts       # confirmDeleteTx() — opens confirm modal then delTx
-  components/          # Reusable UI: BottomNav, FAB, CatGrid, EmojiGrid, FreqGrid, ProgressBar, FormField, ModalActions, EmptyState
-  pages/               # Home, Transactions, Recurring, Settings, ManageCats
-  modals/              # Modal (base), ExpenseModal, RecurringModal, DetailModal, ConfirmModal, NewCatModal, EditCatModal, ReclassifyModal, useTransactionForm.ts (shared hook: amount/date/note signals + editTx sync + parseAmount/reset for ExpenseModal & RecurringModal), ModalFormFields.tsx (AmountField/NoteField — leaf fields taking a Signal<string> prop)
+  components/          # Reusable UI: BottomNav, FAB, CatGrid, EmojiGrid, EmojiPicker, FreqGrid, ProgressBar, FormField, ModalActions, EmptyState, LockScreen, MonthNav, QuickAddBar, Toast
+  pages/               # Home, Transactions, Recurring, Search, Settings, ManageCats
+  modals/              # Modal (base), ExpenseModal, RecurringModal, DetailModal, ConfirmModal, NewCatModal, EditCatModal, ReclassifyModal, CatBreakdownModal, PinSetupModal, useTransactionForm.ts (shared hook: amount/date/note signals + editTx sync + parseAmount/reset for ExpenseModal & RecurringModal), ModalFormFields.tsx (AmountField/NoteField — leaf fields taking a Signal<string> prop)
   styles/
     global.css         # CSS vars (:root), reset, body background
     layout.css         # Pages, bottom nav, FAB, overlay/modal
@@ -74,7 +75,7 @@ Feature-gated on `'showDirectoryPicker' in window` (Chrome/Edge only). A user-pi
 `lockHelpers.ts` holds `hashPin`/`verifyPin`/`setupPin`/`clearPin` (SHA-256 via `crypto.subtle`) and `initLockWatcher()` (idle + visibility-change auto-lock, called once in `main.tsx`). Persisted to localStorage: `pinEnabled` and `pinHash` (the SHA-256 hex). In-memory only (reset on reload, by design): `isLocked`, `pinFailCount`, `pinLockedUntil`. `<LockScreen />` is a fixed-overlay **component** mounted in `App.tsx` (not a page/`PageId`) — returns null unless `isLocked && pinEnabled`. `PinSetupModal` (`ModalId 'pin-setup'`) drives set/change/disable via `modalCtx.pinSetupMode`. Failed-attempt cooldowns: 3 fails → 30s, 5 fails → 5min, via `pinLockedUntil`.
 
 ### All pages always rendered
-All five pages are mounted in `App.tsx` simultaneously. Visibility is controlled only by the `.page.active` CSS class based on `activePage` signal. This avoids unmount/remount state loss.
+All six pages are mounted in `App.tsx` simultaneously. Visibility is controlled only by the `.page.active` CSS class based on `activePage` signal. This avoids unmount/remount state loss.
 
 ### Modal system
 `openModal` signal holds `ModalId | null`. `Modal.tsx` renders its children inside an overlay; if `openModal.value !== id`, the overlay is hidden via CSS. `openM(id, ctx)` sets both signals; `closeM()` clears both. Modals that lead with a large category header (`DetailModal`, `CatBreakdownModal`) use the shared `<div class="row-item modal-head">` block — `.modal-head` (in `components.css`) enlarges the icon/title and drops the row border; reuse it rather than inlining the sizing.
@@ -99,7 +100,7 @@ The app is **blank-slate**: a fresh user has zero categories. There are no built
 `viewY` / `viewM` are global signals in `store.ts` — Home and Transactions both read them, so the selected month is shared: paging on one tab changes the other. Each page derives its list with `monthTxs(txs.value, viewY.value, viewM.value)`. The month picker UI lives in `src/components/MonthNav.tsx` — a self-contained component that reads `viewY`/`viewM` and owns the `changeMonth` logic.
 
 ### Theme
-`theme` signal (`'dark' | 'light'`, in `store.ts`) is persisted to `localStorage['theme']` and mirrored to `document.documentElement[data-theme]` via an `effect()`. A pre-effect `setAttribute` at module load prevents a flash of the wrong theme. Light-mode token values live under `[data-theme="light"]` in `global.css`, overriding the `:root` (dark) defaults. This is the only `effect()` in the codebase.
+`theme` signal (`'dark' | 'light'`, in `store.ts`) is persisted to `localStorage['theme']` and mirrored to `document.documentElement[data-theme]` via an `effect()`. A pre-effect `setAttribute` at module load prevents a flash of the wrong theme. Light-mode token values live under `[data-theme="light"]` in `global.css`, overriding the `:root` (dark) defaults. `store.ts` holds every `effect()` in the codebase.
 
 ## TypeScript conventions
 
@@ -122,12 +123,12 @@ The app is **blank-slate**: a fresh user has zero categories. There are no built
 - No comments — names carry meaning
 - Arrow functions for event handlers, always inline in JSX
 - Template literals for conditional class strings: `` class={`row-item${onClick ? ' clickable' : ''}`} ``
-- `async/await` for all DB operations
-- Pure functions in `state/recurring.ts` and `lib/exportHelpers.ts` — no side effects, no signal reads
+- `async/await` for multi-step DB operations; one-line writes in `queries.ts` chain `.then(loadAll)`
+- Pure functions in `state/recurring.ts` — no side effects, no signal reads
 
 ## Tests
 
-Vitest is configured (`vite.config.ts` `test` block, `@testing-library/preact` + `happy-dom`). Scripts: `npm test` (watch) and `npm run test:coverage` (v8 provider, config in the `test.coverage` block; output `coverage/` is gitignored). Place test files next to the source they cover (`*.test.ts` / `*.test.tsx`).
+Vitest 5 is configured (`vite.config.ts` `test` block, `@testing-library/preact` + `happy-dom` 21). The `test` block sets `execArgv: ['--no-webstorage']`: on Node 22+ the built-in `localStorage` global otherwise shadows happy-dom's and every test file fails at import — keep it. `npx tsc --noEmit` currently has pre-existing errors in Home/ManageCats/Settings tests and `Settings.tsx` (Vite's build does not type-check), so it is not yet a gate. Scripts: `npm test` (watch) and `npm run test:coverage` (v8 provider, config in the `test.coverage` block; output `coverage/` is gitignored). Place test files next to the source they cover (`*.test.ts` / `*.test.tsx`).
 
 The suite is broad (~85% statements): pure functions, all `db/queries.ts` writes, every modal, all pages, and the components. Patterns to follow:
 - Use the factories + reset helper in `src/test-utils/setup.ts` (`makeTx`, `makeCat`, `setupStoreTest`). Remember the app is blank-slate, so tests must seed `userCats.value` for any category label to resolve.

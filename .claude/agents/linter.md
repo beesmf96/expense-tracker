@@ -17,7 +17,7 @@ If a fix you attempt reports "pattern not found" or the target line does not exi
 
 Apply fixes with the Edit tool against exact strings read from disk. Do not use shell text-substitution (`python3 -c`, `sed -i`) — these silently no-op when the pattern is absent, masking stale assumptions.
 
-Scope type-check findings to the diff. `npx tsc --noEmit` has pre-existing errors (as of Dec 2026: Home/ManageCats/Settings test files and `Settings.tsx`). Only flag `tsc` errors in files listed by `git diff <base>...HEAD --name-only`; mention the pre-existing count once as context, never as a `fail`. To run vitest on Node 22+/26, prefix `NODE_OPTIONS=--no-webstorage` (Node's built-in webstorage otherwise shadows happy-dom's `localStorage` and every file fails). In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
+Scope type-check findings to the diff. `npx tsc --noEmit` has pre-existing errors (as of Dec 2026: Home/ManageCats/Settings test files and `Settings.tsx`). Only flag `tsc` errors in files listed by `git diff <base>...HEAD --name-only`; mention the pre-existing count once as context, never as a `fail`. In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
 
 ## Naming conventions
 
