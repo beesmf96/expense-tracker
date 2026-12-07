@@ -4,7 +4,8 @@
 
 ```bash
 npm run dev     # Vite dev server (http://localhost:5173)
-npm run build   # Production build → dist/
+npm run build   # tsc --noEmit + production build → dist/
+npm run typecheck # tsc --noEmit
 ```
 
 Open in a browser after `npm run dev`. No backend, no auth, no env vars.
@@ -27,8 +28,9 @@ src/
   App.tsx              # Root: all pages + modals always mounted, shown via .page.active
   main.tsx             # Entry: loadAll() then render(<App />, document.body)
   types/index.ts       # All shared types — Freq, Lang, PageId, ModalId, Transaction, Category, etc.
+  types/fs-access.d.ts # Ambient File System Access API types (FileSystemHandle permission methods; showDirectoryPicker kept optional — narrow at the call site)
   data/
-    cats.ts            # COLORS, EMOJI_GROUPS, FREQS — readonly exported arrays; CATS is a private unexported seed list (not wired into allCatsList)
+    cats.ts            # COLORS, EMOJI_GROUPS, FREQS — readonly exported arrays
     i18n.ts            # S object (en/zh strings), t(), mfmt(), catLabel(), freqLabel() — label helpers that read the lang signal
   db/
     db.ts              # Dexie class — three tables: txs, cats (keyed by id), settings (keyed by key). settings stores arbitrary {key,value:unknown} rows for non-tx persisted state that can't go in localStorage (e.g. the auto-backup FileSystemDirectoryHandle). Bump version(N) when adding a table.
@@ -88,8 +90,8 @@ Templates are stored once in IndexedDB with `freq !== 'none'`. `genRecurring()` 
 ### Category system
 The app is **blank-slate**: a fresh user has zero categories. There are no built-in categories merged into `allCatsList`.
 - `userCats` signal = the user's categories, loaded from Dexie `cats` table.
-- `allCatsList` computed === `userCats.value` (a direct pass-through — it does NOT merge any `CATS` constant).
-- `CATS` in `data/cats.ts` is a private, unexported seed list — it is not imported by `store.ts`. Do not assume any category id (`bills_sub`, `groceries`, …) exists at runtime unless `userCats` was populated (e.g. by the user or by a test seeding `userCats.value`).
+- `allCatsList` computed === `userCats.value` (a direct pass-through — no built-in categories are merged in).
+- Do not assume any category id (`bills_sub`, `groceries`, …) exists at runtime unless `userCats` was populated (e.g. by the user or by a test seeding `userCats.value`).
 - `getCat(id)` falls back to `{ id, en: id, zh: id, emoji: '📦' }` for unknown ids — logic that depends on a real label or emoji must ensure the category exists first.
 - Colors assigned by array-index position in `allCatsList` via `catColor` in `store.ts`.
 
@@ -128,7 +130,7 @@ The app is **blank-slate**: a fresh user has zero categories. There are no built
 
 ## Tests
 
-Vitest 5 is configured (`vite.config.ts` `test` block, `@testing-library/preact` + `happy-dom` 21). The `test` block sets `execArgv: ['--no-webstorage']`: on Node 22+ the built-in `localStorage` global otherwise shadows happy-dom's and every test file fails at import — keep it. `npx tsc --noEmit` currently has pre-existing errors in Home/ManageCats/Settings tests and `Settings.tsx` (Vite's build does not type-check), so it is not yet a gate. Scripts: `npm test` (watch) and `npm run test:coverage` (v8 provider, config in the `test.coverage` block; output `coverage/` is gitignored). Place test files next to the source they cover (`*.test.ts` / `*.test.tsx`).
+Vitest 5 is configured (`vite.config.ts` `test` block, `@testing-library/preact` + `happy-dom` 21). The `test` block sets `execArgv: ['--no-webstorage']`: on Node 22+ the built-in `localStorage` global otherwise shadows happy-dom's and every test file fails at import — keep it. `npx tsc --noEmit` (`npm run typecheck`) reports 0 errors and must stay there: `npm run build` runs `tsc --noEmit && vite build`, so type errors fail the build. Scripts: `npm test` (watch) and `npm run test:coverage` (v8 provider, config in the `test.coverage` block; output `coverage/` is gitignored). Place test files next to the source they cover (`*.test.ts` / `*.test.tsx`).
 
 The suite is broad (~85% statements): pure functions, all `db/queries.ts` writes, every modal, all pages, and the components. Patterns to follow:
 - Use the factories + reset helper in `src/test-utils/setup.ts` (`makeTx`, `makeCat`, `setupStoreTest`). Remember the app is blank-slate, so tests must seed `userCats.value` for any category label to resolve.

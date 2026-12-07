@@ -77,7 +77,7 @@ describe('loadBackupFile validation', () => {
 
   it('strips unknown extra fields before writing', async () => {
     await loadBackupFile(fileOf(backup({ txs: [{ ...validTx, evil: 'x', isGenerated: true }] })))
-    const written = mockRestore.mock.calls[0][0].txs[0] as Record<string, unknown>
+    const written = mockRestore.mock.calls[0][0].txs[0] as unknown as Record<string, unknown>
     expect(written.evil).toBeUndefined()
     expect(written.isGenerated).toBeUndefined()
   })

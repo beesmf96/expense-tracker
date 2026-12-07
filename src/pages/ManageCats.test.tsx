@@ -58,7 +58,7 @@ describe('ManageCats page', () => {
     const { openM } = await import('../state/store')
     render(<ManageCats />)
     fireEvent.click(screen.getAllByTitle('Delete')[1])
-    const [id, ctx] = vi.mocked(openM).mock.calls[0]
+    const [id, ctx = {}] = vi.mocked(openM).mock.calls[0]
     expect(id).toBe('confirm')
     expect(ctx.confirmMsg).toContain('Empty')
     expect(typeof ctx.confirmOnOk).toBe('function')

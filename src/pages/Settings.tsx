@@ -69,6 +69,7 @@ function AutoBackupCard() {
   async function pickFolder() {
     permError.value = ''
     try {
+      if (!window.showDirectoryPicker) return
       const handle = await window.showDirectoryPicker({ mode: 'readwrite' })
       await saveAutoBackupHandle(handle)
       await writeAutoBackup(handle, txs.value, userCats.value)

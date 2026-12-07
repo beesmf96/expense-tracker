@@ -17,7 +17,7 @@ If a fix you attempt reports "pattern not found" or the target line does not exi
 
 Apply fixes with the Edit tool against exact strings read from disk. Do not use shell text-substitution (`python3 -c`, `sed -i`) — these silently no-op when the pattern is absent, masking stale assumptions.
 
-Scope type-check findings to the diff. `npx tsc --noEmit` has pre-existing errors (as of Dec 2026: Home/ManageCats/Settings test files and `Settings.tsx`). Only flag `tsc` errors in files listed by `git diff <base>...HEAD --name-only`; mention the pre-existing count once as context, never as a `fail`. In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
+`npx tsc --noEmit` must report 0 errors (it gates `npm run build`). Any `tsc` error is a `fail`. In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
 
 ## Naming conventions
 
@@ -30,7 +30,7 @@ Scope type-check findings to the diff. `npx tsc --noEmit` has pre-existing error
 | CSS classes | kebab-case | `row-item`, `bot-nav`, `modal-title` |
 | Type aliases | PascalCase, singular | `Freq`, `Lang`, `PageId`, `ModalId` |
 | Interfaces | PascalCase | `Transaction`, `Category`, `BackupFile` |
-| Constants (static data) | UPPER_CASE | `CATS`, `COLORS`, `EMOJIS`, `FREQS` |
+| Constants (static data) | UPPER_CASE | `COLORS`, `EMOJI_GROUPS`, `FREQS` |
 | Files: components/pages/modals | PascalCase.tsx | `RowItem.tsx`, `Home.tsx` |
 | Files: lib/data/state | camelCase.ts | `recurring.ts`, `catHelpers.ts` |
 
@@ -96,6 +96,7 @@ Flag if:
 - Non-null assertion (`!`) is used on a value that could genuinely be null
 - A type is duplicated when it already exists in `src/types/index.ts`
 - `type ActiveFreq = 'monthly' | 'quarterly' | 'biannual' | 'yearly'` is currently duplicated in `src/data/cats.ts` and `src/components/FreqGrid.tsx`. Flag any new copy of this literal. The two existing copies are a known pre-existing duplication — flag for the coder to consolidate into `Exclude<Freq, 'none'>` in `types/index.ts`. Do not fix inline (touches three files — exceeds the ~5-line scope boundary).
+- An ambient declaration (`*.d.ts`) makes a feature-gated browser API non-optional (e.g. `showDirectoryPicker: ...` instead of `showDirectoryPicker?: ...`) — the call site should narrow locally instead
 - An enum is used — the project uses literal union types instead
 - `import { Foo }` is used for a type-only import — should be `import type { Foo }`
 

@@ -30,7 +30,7 @@ New tests go next to the source they cover. Pick up from "What to test first" be
 
 - On Node 22+/26, Node's built-in `localStorage` global shadows happy-dom's. `vite.config.ts` passes `execArgv: ['--no-webstorage']` to the test workers, so plain `npx vitest run` works. If every file fails at import with `localStorage` undefined, check that setting is still present instead of debugging the tests.
 - In an agent, use `npx vitest run` (or `npm test -- --run`); bare `npm test` starts watch mode and never exits.
-- `npx tsc --noEmit` has pre-existing errors in unrelated files (Home/ManageCats/Settings tests, `Settings.tsx`). Compare the error count against the base branch and only report errors in files you touched. `npm run build` is the gate that must stay green.
+- `npx tsc --noEmit` must report 0 errors (`npm run typecheck`); any error is a failure. `npm run build` runs tsc first and is the gate that must stay green.
 - Single-file coverage: `npx vitest run src/pages/X.test.tsx --coverage --coverage.include=src/pages/X.tsx`.
 - In a pipeline worktree, run every command in the worktree path you were given — never the main checkout.
 
@@ -229,6 +229,6 @@ This line is mandatory on every run; omitting it makes the orchestrator treat th
 - Snapshot tests — this codebase's UI is actively developed
 - Test CSS or visual rendering
 - Mock signals — they work natively
-- Write tests for `CATS`, `COLORS`, `EMOJIS` constants — they are static data
+- Write tests for `COLORS`, `EMOJI_GROUPS` constants — they are static data
 - Test `t()` or `catLabel()` — they are thin wrappers over static objects (but DO test `freqLabel`, which has a fallback branch — see "What to test first")
 - Test the `theme` signal or its `effect()` (DOM `data-theme` attribute / `localStorage` sync). It is a runtime binding, not a pure function — there is no logic branch worth covering. Same applies to any future persisted-preference signal whose effect only mirrors the value to the DOM/storage.
