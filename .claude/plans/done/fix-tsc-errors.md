@@ -1,6 +1,6 @@
 ---
 plan: fix-tsc-errors
-status: review
+status: done
 branch: feature/fix-tsc-errors
 pr: '#32'
 implemented: 2026-12-07

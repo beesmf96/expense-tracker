@@ -1,6 +1,6 @@
 ---
 plan: transactions-test-coverage
-status: review
+status: done
 branch: feature/transactions-test-coverage
 pr: '#30'
 implemented: 2026-12-06
