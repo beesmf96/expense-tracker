@@ -34,6 +34,12 @@ STOP and report them — do not start. (Matches coder.md: "should not proceed if
 1. Set the plan frontmatter `status: in-progress`.
 2. Create an isolated **worktree** for this run (`isolation: "worktree"` on the build/review agents,
    or `EnterWorktree`) on branch `feature/<plan-name>`. Keep the main checkout clean during the loop.
+3. Run `npm ci` inside the worktree so it has its own real `node_modules`. Never symlink the main
+   checkout's `node_modules`: an install or `npm audit fix` would then mutate the main checkout.
+4. Record a baseline in the worktree before building: `npx tsc --noEmit` error count, `npx vitest run`
+   test count, and `npm audit` advisories. Advisories present at baseline are pre-existing.
+5. Give every spawned agent the absolute worktree path and tell it never to run commands against
+   the main checkout path.
 
 ### Phase build
 Spawn the **coder** agent (`subagent_type: coder`) with the plan path and acceptance criteria.
@@ -43,9 +49,12 @@ Wait for `VERDICT: done`.
 Spawn **tester** and **linter** as two agents with `run_in_background: true`.
 The harness re-invokes you as each finishes. Collect both verdicts.
 
-Also run `npm audit` directly (orchestrator-level, no agent needed). Treat **high** or
-**critical** advisories as a `fail` that feeds the next auto-fix round (bump/lock the
-offending dependency); moderate/low are advisory-only and reported but do not gate.
+Also run `npm audit` directly (orchestrator-level, no agent needed). Compare against the setup
+baseline. A **high** or **critical** advisory that this run **introduced** (new or changed
+dependency) is a `fail` that feeds the next auto-fix round (bump/lock the offending dependency).
+High/critical advisories **already present at baseline** do not gate this plan: report them in the
+final summary and PR body, and recommend a separate dependency-update plan. Moderate/low are
+advisory-only and reported but do not gate.
 
 ### Gate — dynamic auto-fix loop (cap: 3 rounds)
 - All pass (tester pass, linter pass) → go to Phase meta.
